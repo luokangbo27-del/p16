@@ -50,7 +50,7 @@
 <body>
 <div class="wrap">
   <h1>排列五前四位动态缩水工具</h1>
-  <div class="sub">规则版本 v116 · 三套固定码每套单独计算 · 数据内置历史 + 可追加最新开奖号(本地保存) · <b>构建 r33</b></div>
+  <div class="sub">规则版本 v116 · 三套固定码每套单独计算 · 数据内置历史 + 可追加最新开奖号(本地保存) · <b>构建 r34</b></div>
 
   <div class="card">
     <h2>① 规则参数</h2>
@@ -62,6 +62,7 @@
       <label><input type="checkbox" id="s4On" checked>4顺子</label>
       <label><input type="checkbox" id="s3On" checked>3顺子</label>
       <label><input type="checkbox" id="tpOn" checked>三位同位排上10期</label>
+      <div class="note" id="oeRuleNote" style="margin-top:6px"></div>
     </div>
       <label>单双形态排除</label><select style="background:#0b1120;border:1px solid #2a3550;color:#e8eefc;border-radius:8px;padding:6px 8px;font-size:13px;margin-right:6px" id="oeSel"><option value="">无</option><option value="单单单单">单单单单</option><option value="单单单双">单单单双</option><option value="单单双单">单单双单</option><option value="单单双双">单单双双</option><option value="单双单单">单双单单</option><option value="单双单双">单双单双</option><option value="单双双单">单双双单</option><option value="单双双双">单双双双</option><option value="双单单单">双单单单</option><option value="双单单双">双单单双</option><option value="双单双单">双单双单</option><option value="双单双双">双单双双</option><option value="双双单单">双双单单</option><option value="双双单双">双双单双</option><option value="双双双单">双双双单</option><option value="双双双双">双双双双</option></select>
       <label>大小形态排除</label><select style="background:#0b1120;border:1px solid #2a3550;color:#e8eefc;border-radius:8px;padding:6px 8px;font-size:13px;margin-right:6px" id="szSel"><option value="">无</option><option value="小小小小">小小小小</option><option value="小小小大">小小小大</option><option value="小小大小">小小大小</option><option value="小小大大">小小大大</option><option value="小大小小">小大小小</option><option value="小大小大">小大小大</option><option value="小大大小">小大大小</option><option value="小大大大">小大大大</option><option value="大小小小">大小小小</option><option value="大小小大">大小小大</option><option value="大小大小">大小大小</option><option value="大小大大">大小大大</option><option value="大大小小">大大小小</option><option value="大大小大">大大小大</option><option value="大大大小">大大大小</option><option value="大大大大">大大大大</option></select>
@@ -186,10 +187,10 @@ function getCfg(){
   c.pairs = [c.pairSel1, c.pairSel2].filter(x=>x && x.length===2).map(x=>x.split(''));
   return c;
 }
-function saveCfg(){ localStorage.setItem('p5_cfg19', JSON.stringify(getCfg())); alert('参数已保存'); }
-function resetCfg(){ localStorage.removeItem('p5_cfg19'); loadCfg(); alert('已恢复默认参数'); }
+function saveCfg(){ localStorage.setItem('p5_cfg20', JSON.stringify(getCfg())); alert('参数已保存'); }
+function resetCfg(){ localStorage.removeItem('p5_cfg20'); loadCfg(); alert('已恢复默认参数'); }
 function loadCfg(){
-  const saved = localStorage.getItem('p5_cfg19');
+  const saved = localStorage.getItem('p5_cfg20');
   const c = saved ? {...DEFAULTS, ...JSON.parse(saved)} : DEFAULTS;
   document.getElementById('sumMin').value=c.sumMin;
   document.getElementById('sumMax').value=c.sumMax;
@@ -304,6 +305,19 @@ function recalc(){
   const t1=cache[0].pool.length, t2=cache[1].pool.length, t3=cache[2].pool.length;
   const sum=t1+t2+t3;
   const uni=new Set([...cache[0].pool, ...cache[1].pool, ...cache[2].pool]).size;
+  const oeEl=document.getElementById('oeRuleNote');
+  if(oeEl){
+    const l5=hist.slice(-5).map(x=>oeP(x.n));
+    const fq={}; for(const p of l5) fq[p]=(fq[p]||0)+1;
+    const OE12=OE13.filter(x=>x!=='双单单双');
+    const hot=Object.keys(fq).filter(p=>fq[p]>=2);
+    const hotIn=hot.filter(p=>OE12.includes(p));
+    const hotOut=hot.filter(p=>!OE12.includes(p));
+    oeEl.innerHTML='<b>单双形态重号规则</b>：前5期出现≥2次的形态，只排其中属于12名单的；名单外(双双双双/双单单双/单双双双/双单单单)不排。<br>上5期形态：'+
+      Object.entries(fq).map(([p,c])=>p+'×'+c).join('、')+
+      ' → '+(hotIn.length?('<span class="bad">本期排除：'+hotIn.join('、')+'</span>'):'本期无（≥2次且属12名单的形态为 0 个）')+
+      (hotOut.length?('；≥2次但名单外不排：'+hotOut.join('、')):'');
+  }
   const el=document.getElementById('totalInfo');
   if(el) el.innerHTML='三套合计: <b class="big">'+sum+'</b> 组（第1套 '+t1+' + 第2套 '+t2+' + 第3套 '+t3+'）· 去重后 <b>'+uni+'</b> 组';
 }
