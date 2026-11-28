@@ -63,7 +63,7 @@
       <label><input type="checkbox" id="s4On" checked>4顺子</label>
       <label><input type="checkbox" id="s3On" checked>3顺子</label>
       <label><input type="checkbox" id="tpOn" checked>三位同位排上10期</label>
-      <label><input type="checkbox" id="sz5On" checked>大小形态排上5期(≥2次)</label>
+      <label><input type="checkbox" id="sz5On" checked>大小形态排上4期(≥2次)</label>
     </div>
       <label>单双形态排除</label><select style="background:#0b1120;border:1px solid #2a3550;color:#e8eefc;border-radius:8px;padding:6px 8px;font-size:13px;margin-right:6px" id="oeSel"><option value="">无</option><option value="单单单单">单单单单</option><option value="单单单双">单单单双</option><option value="单单双单">单单双单</option><option value="单单双双">单单双双</option><option value="单双单单">单双单单</option><option value="单双单双">单双单双</option><option value="单双双单">单双双单</option><option value="单双双双">单双双双</option><option value="双单单单">双单单单</option><option value="双单单双">双单单双</option><option value="双单双单">双单双单</option><option value="双单双双">双单双双</option><option value="双双单单">双双单单</option><option value="双双单双">双双单双</option><option value="双双双单">双双双单</option><option value="双双双双">双双双双</option></select>
       <label>大小形态排除</label><select style="background:#0b1120;border:1px solid #2a3550;color:#e8eefc;border-radius:8px;padding:6px 8px;font-size:13px;margin-right:6px" id="szSel"><option value="">无</option><option value="小小小小">小小小小</option><option value="小小小大">小小小大</option><option value="小小大小">小小大小</option><option value="小小大大">小小大大</option><option value="小大小小">小大小小</option><option value="小大小大">小大小大</option><option value="小大大小">小大大小</option><option value="小大大大">小大大大</option><option value="大小小小">大小小小</option><option value="大小小大">大小小大</option><option value="大小大小">大小大小</option><option value="大小大大">大小大大</option><option value="大大小小">大大小小</option><option value="大大小大">大大小大</option><option value="大大大小">大大大小</option><option value="大大大大">大大大大</option></select>
@@ -190,10 +190,10 @@ function getCfg(){
   c.pairs = [c.pairSel1, c.pairSel2].filter(x=>x && x.length===2).map(x=>x.split(''));
   return c;
 }
-function saveCfg(){ localStorage.setItem('p5_cfg13', JSON.stringify(getCfg())); alert('参数已保存'); }
-function resetCfg(){ localStorage.removeItem('p5_cfg13'); loadCfg(); alert('已恢复默认参数'); }
+function saveCfg(){ localStorage.setItem('p5_cfg14', JSON.stringify(getCfg())); alert('参数已保存'); }
+function resetCfg(){ localStorage.removeItem('p5_cfg14'); loadCfg(); alert('已恢复默认参数'); }
 function loadCfg(){
-  const saved = localStorage.getItem('p5_cfg13');
+  const saved = localStorage.getItem('p5_cfg14');
   const c = saved ? {...DEFAULTS, ...JSON.parse(saved)} : DEFAULTS;
   document.getElementById('sumMin').value=c.sumMin;
   document.getElementById('sumMax').value=c.sumMax;
@@ -242,10 +242,10 @@ function stepsOf(cfg, set, t){
   if(cfg.szSel.length) steps.push(['大小排'+cfg.szSel.join('/'), s=>!cfg.szSel.includes(szP(s))]);
   if(cfg.szOn && P2 && SZ8.includes(szP(P2))) steps.push(['大小隔期排'+szP(P2), s=>szP(s)!==szP(P2)]);
   if(cfg.sz5On){
-    const last5 = hist.slice(Math.max(0,t-5), t).map(x=>szP(x.n));
-    const freq={}; for(const p of last5) freq[p]=(freq[p]||0)+1;
+    const last4 = hist.slice(Math.max(0,t-4), t).map(x=>szP(x.n));
+    const freq={}; for(const p of last4) freq[p]=(freq[p]||0)+1;
     const hot=Object.keys(freq).filter(p=>freq[p]>=2);
-    if(hot.length) steps.push(['大小形态排上5期重号('+hot.join('/')+')', s=>!hot.includes(szP(s))]);
+    if(hot.length) steps.push(['大小形态排上4期重号('+hot.join('/')+')', s=>!hot.includes(szP(s))]);
   }
   if(cfg.tpOn){
     const last10 = hist.slice(Math.max(0,t-10), t).map(x=>x.n);
