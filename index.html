@@ -50,7 +50,7 @@
 <body>
 <div class="wrap">
   <h1>排列五前四位动态缩水工具</h1>
-  <div class="sub">规则版本 v116 · 三套固定码每套单独计算 · 数据内置历史 + 可追加最新开奖号(本地保存) · <b>构建 r38</b></div>
+  <div class="sub">规则版本 v116 · 三套固定码每套单独计算 · 数据内置历史 + 可追加最新开奖号(本地保存) · <b>构建 r39</b></div>
 
   <div class="card">
     <h2>① 规则参数</h2>
@@ -63,7 +63,6 @@
       <label><input type="checkbox" id="tpOn" checked>三位同位排上10期</label>
       <label><input type="checkbox" id="oeOn" checked>单双隔期</label>
       <label><input type="checkbox" id="szOn" checked>大小隔期</label>
-      <label><input type="checkbox" id="oeHotOn" checked>单双形态重号</label>
     </div>
       <label>单双形态排除</label><select style="background:#0b1120;border:1px solid #2a3550;color:#e8eefc;border-radius:8px;padding:6px 8px;font-size:13px;margin-right:6px" id="oeSel"><option value="">无</option><option value="单单单单">单单单单</option><option value="单单单双">单单单双</option><option value="单单双单">单单双单</option><option value="单单双双">单单双双</option><option value="单双单单">单双单单</option><option value="单双单双">单双单双</option><option value="单双双单">单双双单</option><option value="单双双双">单双双双</option><option value="双单单单">双单单单</option><option value="双单单双">双单单双</option><option value="双单双单">双单双单</option><option value="双单双双">双单双双</option><option value="双双单单">双双单单</option><option value="双双单双">双双单双</option><option value="双双双单">双双双单</option><option value="双双双双">双双双双</option></select>
       <label>大小形态排除</label><select style="background:#0b1120;border:1px solid #2a3550;color:#e8eefc;border-radius:8px;padding:6px 8px;font-size:13px;margin-right:6px" id="szSel"><option value="">无</option><option value="小小小小">小小小小</option><option value="小小小大">小小小大</option><option value="小小大小">小小大小</option><option value="小小大大">小小大大</option><option value="小大小小">小大小小</option><option value="小大小大">小大小大</option><option value="小大大小">小大大小</option><option value="小大大大">小大大大</option><option value="大小小小">大小小小</option><option value="大小小大">大小小大</option><option value="大小大小">大小大小</option><option value="大小大大">大小大大</option><option value="大大小小">大大小小</option><option value="大大小大">大大小大</option><option value="大大大小">大大大小</option><option value="大大大大">大大大大</option></select>
@@ -143,7 +142,7 @@ const OE13 = ['单单单双','单双单双','单单双双','单双单单','双�
 const OEL12 = ['单单单双','单双单双','单单双双','单双单单','双双双单','双单双双','双双单双','单双双单','双单双单','双双单单','单单单单','单单双单'];
 const OE_KEEP4 = ['双双双双','单双双双','双单单双','双单单单'];
 const SZ8 = ['大大小大','小大小小','大小小小','小小大大','大大大大','大小大大','小大大大','大小小大'];
-const DEFAULTS = {sumMin:8,sumMax:28,histWin:1000,pairSel1:'',pairSel2:'',szOn:true,s4On:true,s3On:true,tpOn:true,oeHotOn:true,oeOn:true,oeSel:'',szSel:'',
+const DEFAULTS = {sumMin:8,sumMax:28,histWin:1000,pairSel1:'',pairSel2:'',szOn:true,s4On:true,s3On:true,tpOn:true,oeOn:true,oeSel:'',szSel:'',
   s1:'012345689,123456789,012346789,012456789', s2:'01245678,01345678,01234569,02345678', s3:'1245679,0156789,1234569,2345678'};
 const OE_ALL=[];
 for(let i=0;i<16;i++){ let s=''; for(let b=3;b>=0;b--) s+=((i>>b)&1)?'双':'单'; OE_ALL.push(s); }
@@ -181,7 +180,6 @@ function getCfg(){
     s4On:document.getElementById('s4On').checked,
     s3On:document.getElementById('s3On').checked,
     tpOn:document.getElementById('tpOn').checked,
-    oeHotOn:document.getElementById('oeHotOn').checked,
     oeOn:document.getElementById('oeOn').checked,
     szOn:document.getElementById('szOn').checked,
     sets:[g('s1w')+','+g('s1q')+','+g('s1b')+','+g('s1s'),
@@ -193,10 +191,10 @@ function getCfg(){
   c.pairs = [c.pairSel1, c.pairSel2].filter(x=>x && x.length===2).map(x=>x.split(''));
   return c;
 }
-function saveCfg(){ localStorage.setItem('p5_cfg24', JSON.stringify(getCfg())); alert('参数已保存'); }
-function resetCfg(){ localStorage.removeItem('p5_cfg24'); loadCfg(); alert('已恢复默认参数'); }
+function saveCfg(){ localStorage.setItem('p5_cfg25', JSON.stringify(getCfg())); alert('参数已保存'); }
+function resetCfg(){ localStorage.removeItem('p5_cfg25'); loadCfg(); alert('已恢复默认参数'); }
 function loadCfg(){
-  const saved = localStorage.getItem('p5_cfg24');
+  const saved = localStorage.getItem('p5_cfg25');
   const c = saved ? {...DEFAULTS, ...JSON.parse(saved)} : DEFAULTS;
   document.getElementById('sumMin').value=c.sumMin;
   document.getElementById('sumMax').value=c.sumMax;
@@ -206,7 +204,6 @@ function loadCfg(){
   document.getElementById('s4On').checked=c.s4On;
   document.getElementById('s3On').checked=c.s3On;
   document.getElementById('tpOn').checked=(c.tpOn!==false);
-  document.getElementById('oeHotOn').checked=(c.oeHotOn!==false);
   document.getElementById('oeOn').checked=(c.oeOn!==false);
   document.getElementById('szOn').checked=(c.szOn!==false);
   const oeVal = Array.isArray(c.oeSel) ? (c.oeSel[0]||'') : (c.oeSel||'');
@@ -243,13 +240,6 @@ function stepsOf(cfg, set, t){
   if(cfg.oeSel.length) steps.push(['单双排'+cfg.oeSel.join('/'), s=>!cfg.oeSel.includes(oeP(s))]);
   if(cfg.oeOn && P2 && OEL12.includes(oeP(P2))) steps.push(['单双隔期排'+oeP(P2), s=>oeP(s)!==oeP(P2)]);
   if(cfg.szOn && P2 && SZ8.includes(szP(P2))) steps.push(['大小隔期排'+szP(P2), s=>szP(s)!==szP(P2)]);
-  if(cfg.oeHotOn){
-    const last5oe = hist.slice(Math.max(0,t-5), t).map(x=>oeP(x.n));
-    const fqoe={}; for(const p of last5oe) fqoe[p]=(fqoe[p]||0)+1;
-    const OE12 = OE13.filter(x=>x!=='双单单双');
-    const hotOe = Object.keys(fqoe).filter(p=>fqoe[p]>=2 && OE12.includes(p));
-    if(hotOe.length) steps.push(['单双形态重号排近5期('+hotOe.join('/')+')', s=>!hotOe.includes(oeP(s))]);
-  }
   if(cfg.szSel.length) steps.push(['大小排'+cfg.szSel.join('/'), s=>!cfg.szSel.includes(szP(s))]);
   if(cfg.tpOn){
     const last10 = hist.slice(Math.max(0,t-10), t).map(x=>x.n);
@@ -310,18 +300,9 @@ function recalc(){
   const uni=new Set([...cache[0].pool, ...cache[1].pool, ...cache[2].pool]).size;
   const oeEl=document.getElementById('oeRuleNote');
   if(oeEl){
-    const l5=hist.slice(-5).map(x=>oeP(x.n));
-    const fq={}; for(const p of l5) fq[p]=(fq[p]||0)+1;
-    const OE12=OE13.filter(x=>x!=='双单单双');
-    const hot=Object.keys(fq).filter(p=>fq[p]>=2);
-    const hotIn=hot.filter(p=>OE12.includes(p));
-    const hotOut=hot.filter(p=>!OE12.includes(p));
     const p2oe = hist.length>=2 ? oeP(hist[hist.length-2].n) : null;
     const gj = p2oe ? (OEL12.includes(p2oe) ? '<span class="bad">排除'+p2oe+'</span>' : '保留（属保留4种）') : '-';
-    oeEl.innerHTML='<b>单双隔期</b>：上二期形态 '+p2oe+' → '+gj+'（12名单排/保留4种不排）<br><b>单双形态重号</b>：前5期≥2次且属12名单才排；名单外不排。<br>上5期形态：'+
-      Object.entries(fq).map(([p,c])=>p+'×'+c).join('、')+
-      ' → '+(hotIn.length?('<span class="bad">本期排除：'+hotIn.join('、')+'</span>'):'本期无（≥2次且属12名单的形态为 0 个）')+
-      (hotOut.length?('；≥2次但名单外不排：'+hotOut.join('、')):'');
+    oeEl.innerHTML='<b>单双隔期</b>：上二期形态 '+p2oe+' → '+gj+'（12名单排/保留4种不排）';
   }
   const el=document.getElementById('totalInfo');
   if(el) el.innerHTML='三套合计: <b class="big">'+sum+'</b> 组（第1套 '+t1+' + 第2套 '+t2+' + 第3套 '+t3+'）· 去重后 <b>'+uni+'</b> 组';
