@@ -50,7 +50,7 @@
 <body>
 <div class="wrap">
   <h1>排列五前四位动态缩水工具</h1>
-  <div class="sub">规则版本 v116 · 三套固定码每套单独计算 · 数据内置历史 + 可追加最新开奖号(本地保存) · <b>构建 r47</b></div>
+  <div class="sub">规则版本 v116 · 三套固定码每套单独计算 · 数据内置历史 + 可追加最新开奖号(本地保存) · <b>构建 r48</b></div>
 
   <div class="card">
     <h2>① 规则参数</h2>
@@ -63,10 +63,10 @@
       <label><input type="checkbox" id="oeOn" checked>单双隔期</label>
       <label><input type="checkbox" id="szOn" checked>大小隔期</label>
     </div>
-      <label>单双形态排除</label>
-      <div class="chips" id="oeChips" style="margin:4px 0"></div>
-      <label>大小形态排除</label>
-      <div class="chips" id="szChips" style="margin:4px 0"></div>
+      <label>单双形态排除</label><button class="ghost mini" id="oeChipsBtn" onclick="toggleChips('oeChips')">未选 ▾</button>
+      <div class="chips" id="oeChips" style="display:none;margin:4px 0"></div>
+      <label>大小形态排除</label><button class="ghost mini" id="szChipsBtn" onclick="toggleChips('szChips')">未选 ▾</button>
+      <div class="chips" id="szChips" style="display:none;margin:4px 0"></div>
     <table id="setTable">
       <tr><th>固定码</th><th>万位(保留数字)</th><th>千位</th><th>百位</th><th>十位</th></tr>
       <tr><td>第一套</td><td><input id="s1w" class="mid" value="012345689"></td><td><input id="s1q" class="mid" value="012456789"></td><td><input id="s1b" class="mid" value="012346789"></td><td><input id="s1s" class="mid" value="012456789"></td></tr>
@@ -156,7 +156,7 @@ function buildChips(){
     for(const v of arr){
       const d=document.createElement('div');
       d.className='chip'; d.dataset.val=v; d.textContent=v;
-      d.onclick=()=>{ d.classList.toggle('on'); };
+      d.onclick=()=>{ d.classList.toggle('on'); updateChipLabel(id); };
       box.appendChild(d);
     }
   };
@@ -188,12 +188,28 @@ function buildPatternChips(){
   mk('oeChips',['单','双']);
   mk('szChips',['小','大']);
 }
+function toggleChips(id){
+  const box=document.getElementById(id);
+  if(!box) return;
+  const show = box.style.display==='none' || box.style.display==='';
+  box.style.display = show ? 'flex' : 'none';
+  updateChipLabel(id);
+}
+function updateChipLabel(id){
+  const btn=document.getElementById(id+'Btn');
+  if(!btn) return;
+  const n=chipsSelected(id).length;
+  const box=document.getElementById(id);
+  const open = box && box.style.display!=='none' && box.style.display!=='';
+  btn.textContent = (n?('已选'+n+'种'):'未选') + (open?' ▴':' ▾');
+}
 function chipsSelected(id){
   return [...document.querySelectorAll('#'+id+' .chip.on')].map(el=>el.dataset.val);
 }
 function applyChips(id, arr){
   const set=new Set(Array.isArray(arr)?arr:(arr?[arr]:[]));
   for(const el of document.querySelectorAll('#'+id+' .chip')) el.classList.toggle('on', set.has(el.dataset.val));
+  updateChipLabel(id);
 }
 function getCfg(){
   const g=id=>document.getElementById(id).value;
@@ -214,10 +230,10 @@ function getCfg(){
   c.pairs = [c.pairSel1, c.pairSel2].filter(x=>x && x.length===2).map(x=>x.split(''));
   return c;
 }
-function saveCfg(){ localStorage.setItem('p5_cfg32', JSON.stringify(getCfg())); alert('参数已保存'); }
-function resetCfg(){ localStorage.removeItem('p5_cfg32'); buildPatternChips(); loadCfg(); alert('已恢复默认参数'); }
+function saveCfg(){ localStorage.setItem('p5_cfg33', JSON.stringify(getCfg())); alert('参数已保存'); }
+function resetCfg(){ localStorage.removeItem('p5_cfg33'); buildPatternChips(); loadCfg(); alert('已恢复默认参数'); }
 function loadCfg(){
-  const saved = localStorage.getItem('p5_cfg32');
+  const saved = localStorage.getItem('p5_cfg33');
   const c = saved ? {...DEFAULTS, ...JSON.parse(saved)} : DEFAULTS;
   document.getElementById('sumMin').value=c.sumMin;
   document.getElementById('sumMax').value=c.sumMax;
