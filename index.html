@@ -50,14 +50,14 @@
 <body>
 <div class="wrap">
   <h1>排列五前四位动态缩水工具</h1>
-  <div class="sub">规则版本 v2 · 位掩码引擎（比旧版快 300+ 倍） · 三套固定码每套单独计算 · 数据内置 7805 期 + 官网自动同步 · <b>构建 r51</b></div>
+  <div class="sub">规则版本 v2 · 位掩码引擎（比旧版快 300+ 倍） · 三套固定码每套单独计算 · 数据内置 7805 期 + 官网自动同步 · <b>构建 r52</b></div>
 
   <div class="card">
     <h2>① 规则参数</h2>
     <div class="row">
       <label>和值</label><input class="small" type="number" id="sumMin" value="8"> ~ <input class="small" type="number" id="sumMax" value="28">
       <label>历史窗口</label><input class="small" type="number" id="histWin" value="700">
-      <label>对数排除</label><select style="background:#0b1120;border:1px solid #2a3550;color:#e8eefc;border-radius:8px;padding:6px 8px;font-size:13px;margin-right:6px" id="pairSel1"><option value="">无</option><option value="05">05</option><option value="16">16</option><option value="27">27</option><option value="38">38</option><option value="49">49</option></select><select style="background:#0b1120;border:1px solid #2a3550;color:#e8eefc;border-radius:8px;padding:6px 8px;font-size:13px;margin-right:6px" id="pairSel2"><option value="">无</option><option value="05">05</option><option value="16">16</option><option value="27">27</option><option value="38">38</option><option value="49">49</option></select>
+      <label>对数排除</label><input class="small" type="text" id="pairIn1" maxlength="2" placeholder="如05" inputmode="numeric"><input class="small" type="text" id="pairIn2" maxlength="2" placeholder="如16" inputmode="numeric"><input class="small" type="text" id="pairIn3" maxlength="2" placeholder="如27" inputmode="numeric"><input class="small" type="text" id="pairIn4" maxlength="2" placeholder="如38" inputmode="numeric"><span class="note" id="pairHint">可填1~4组两位数字；留空=不排除；不同数字=两个都出现才排；相同数字=出现两次才排（如00）</span>
       <label><input type="checkbox" id="s3On" checked>3顺子</label>
       <label><input type="checkbox" id="tpOn" checked>三位同位排上10期</label>
       <label><input type="checkbox" id="oeOn" checked>单双隔期</label>
@@ -169,7 +169,10 @@ const structOf = s => {
 };
 const is3 = (a,b,c) => (b===a+1&&c===a+2) || (b===a-1&&c===a-2);
 const is4 = (a,b,c,d) => (b===a+1&&c===a+2&&d===a+3) || (b===a-1&&c===a-2&&d===a-3);
-const hasPair = (s,pr) => s.includes(pr[0]) && s.includes(pr[1]);
+const hasPair = (s, pr) => {
+  if (pr[0] === pr[1]) { let c = 0; for (const ch of s) if (ch === pr[0]) c++; return c >= 2; }
+  return s.includes(pr[0]) && s.includes(pr[1]);
+};
 const isDigits4 = s => typeof s === 'string' && /^\d{4}$/.test(s);
 const sanitizeDigits = s => [...new Set(String(s||'').replace(/\D/g,'').split(''))].sort().join('');
 const safeRead = (key, fallback) => {
@@ -202,6 +205,7 @@ const M_SEQ3 = new Uint32Array(NW);
 const M_OE = Array.from({length:16}, () => new Uint32Array(NW));
 const M_SZ = Array.from({length:16}, () => new Uint32Array(NW));
 const M_HAS = Array.from({length:10}, () => new Uint32Array(NW));
+const M_DUP = Array.from({length:10}, () => new Uint32Array(NW));
 const STR4 = new Array(10000);
 for (let i = 0; i < 10000; i++) STR4[i] = String(i).padStart(4,'0');
 
@@ -219,6 +223,7 @@ for (let i = 0; i < 10000; i++) STR4[i] = String(i).padStart(4,'0');
     else if (v[0]===3) setBit(M_STRUCT.triple,n);
     else if (v[0]===2 && v[1]===2) setBit(M_STRUCT.twopair,n);
     if (is3(d0,d1,d2) || is3(d1,d2,d3)) setBit(M_SEQ3,n);
+    for (let d=0; d<10; d++){ let c=0; for (let p2=0;p2<4;p2++) if (ds[p2]===d) c++; if (c>=2) setBit(M_DUP[d], n); }
     let oi=0, si=0;
     for (let p=0;p<4;p++){ if (ds[p]%2) oi |= (8>>p); if (ds[p]>=5) si |= (8>>p); }
     setBit(M_OE[oi],n); setBit(M_SZ[si],n);
@@ -258,9 +263,10 @@ class Engine {
     st.sum = sm;
     st.quad = notMask(M_STRUCT.quad); st.triple = notMask(M_STRUCT.triple); st.twopair = notMask(M_STRUCT.twopair);
     st.pairs = cfg.pairs.map(pr => {
-      const a = M_HAS[pr[0].charCodeAt(0)-48], b = M_HAS[pr[1].charCodeAt(0)-48];
+      const da = pr[0].charCodeAt(0)-48, db = pr[1].charCodeAt(0)-48;
       const both = new Uint32Array(NW);
-      for (let i=0;i<NW;i++) both[i]=a[i]&b[i];
+      if (da === db) { both.set(M_DUP[da]); }
+      else { const a = M_HAS[da], b = M_HAS[db]; for (let i=0;i<NW;i++) both[i]=a[i]&b[i]; }
       return notMask(both);
     });
     const patMask = (list, table) => {
@@ -517,22 +523,25 @@ function readCfgFromUI(){
   const val = id => { const el = document.getElementById(id); return el ? el.value : ''; };
   const chk = id => { const el = document.getElementById(id); return !!(el && el.checked); };
   const sets = [0,1,2].map(i => ['w','q','b','s'].map(k => sanitizeDigits(val('s'+(i+1)+k))).join(','));
+  const parsePair = (v) => { const t = String(v||'').replace(/\D/g,'').slice(0,2); return t.length===2 ? [t[0], t[1]] : null; };
   const cfg = {
     sumMin: Math.round(+val('sumMin')),
     sumMax: Math.round(+val('sumMax')),
     histWin: Math.round(+val('histWin')),
-    pairSel1: val('pairSel1'),
-    pairSel2: val('pairSel2'),
+    pairRaw1: val('pairIn1'),
+    pairRaw2: val('pairIn2'),
+    pairRaw3: val('pairIn3'),
+    pairRaw4: val('pairIn4'),
     s3On: chk('s3On'), tpOn: chk('tpOn'), oeOn: chk('oeOn'), szOn: chk('szOn'),
     oeSel: chipList('oeChips'),
     szSel: chipList('szChips'),
     sets
   };
   const seenPair = new Set();
-  cfg.pairs = [cfg.pairSel1, cfg.pairSel2]
-    .filter(x => typeof x === 'string' && /^\d{2}$/.test(x))
-    .filter(x => { const k = [...x].sort().join(''); if (seenPair.has(k)) return false; seenPair.add(k); return true; })
-    .map(x => x.split(''));
+  cfg.pairs = [cfg.pairRaw1, cfg.pairRaw2, cfg.pairRaw3, cfg.pairRaw4]
+    .map(v => { const t = String(v||'').replace(/\D/g,'').slice(0,2); return t.length===2 ? t.split('') : null; })
+    .filter(Boolean)
+    .filter(pr => { const k = [...pr].sort().join(''); if (seenPair.has(k)) return false; seenPair.add(k); return true; });
   return cfg;
 }
 function validateCfg(cfg){
@@ -575,7 +584,10 @@ function loadCfg(){
   if (!Array.isArray(cfg.sets) || cfg.sets.length !== 3) cfg.sets = DEFAULTS.sets.slice();
   const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
   setVal('sumMin', cfg.sumMin); setVal('sumMax', cfg.sumMax); setVal('histWin', cfg.histWin);
-  setVal('pairSel1', cfg.pairSel1 || ''); setVal('pairSel2', cfg.pairSel2 || '');
+  const pa = Array.isArray(cfg.pairs) ? cfg.pairs : [];
+  const ps = (cfg.pairSel1 ? [cfg.pairSel1] : []).concat(cfg.pairSel2 ? [cfg.pairSel2] : []);
+  const list = pa.length ? pa.map(x=>x.join('')) : ps;
+  for (let i=1;i<=4;i++) setVal('pairIn'+i, list[i-1] || '');
   const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
   setChk('s3On', cfg.s3On); setChk('tpOn', cfg.tpOn); setChk('oeOn', cfg.oeOn); setChk('szOn', cfg.szOn);
   for (let i=0;i<3;i++){
